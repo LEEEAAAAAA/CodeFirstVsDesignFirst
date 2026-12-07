@@ -1,9 +1,6 @@
-package ch.wo0zi.hypixel.recepie;
+package ch.wo0zi.hypixel.recipe;
 
 import org.junit.jupiter.api.Test;
-
-import javax.sound.midi.Receiver;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 

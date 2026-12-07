@@ -1,4 +1,4 @@
-package ch.wo0zi.hypixel.recepie;
+package ch.wo0zi.hypixel.recipe;
 
 public record Ingredient(
         String item,
