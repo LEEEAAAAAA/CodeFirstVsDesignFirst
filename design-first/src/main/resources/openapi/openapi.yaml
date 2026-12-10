@@ -1,0 +1,129 @@
+openapi: 3.0.3
+info:
+  title: Hypixel Goal Tracker API
+  version: 1.0.0
+
+paths:
+  /minions:
+    get:
+      operationId: getAllMinions
+      tags: [Minions]
+      responses:
+        '200':
+          description: Get all minions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Minion'
+
+  /inventory:
+    get:
+      operationId: getInventory
+      tags: [Inventory]
+      responses:
+        '200':
+          description: Everything in your inventory, item name -> amount
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemAmounts'
+
+  /inventory/{item}:
+    put:
+      operationId: setInventoryItem
+      tags: [Inventory]
+      parameters:
+        - $ref: '#/components/parameters/Item'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AmountRequest'
+      responses:
+        '200':
+          description: The item with its new amount
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemAmounts'
+        '400':
+          description: amount is missing or below 0
+
+  /goals/{item}:
+    get:
+      operationId: getMaterials
+      tags: [Goals]
+      parameters:
+        - $ref: '#/components/parameters/Item'
+        - $ref: '#/components/parameters/Amount'
+      responses:
+        '200':
+          description: All raw materials needed to craft the item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemAmounts'
+
+  /goals/{item}/missing:
+    get:
+      operationId: getMissingMaterials
+      tags: [Goals]
+      parameters:
+        - $ref: '#/components/parameters/Item'
+        - $ref: '#/components/parameters/Amount'
+      responses:
+        '200':
+          description: Materials still missing (needed minus what you own)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemAmounts'
+
+components:
+  parameters:
+    Item:
+      name: item
+      in: path
+      required: true
+      schema:
+        type: string
+      example: MITHRIL_DRILL_SX_R226
+    Amount:
+      name: amount
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+
+  schemas:
+    Minion:
+      type: object
+      required: [type, tier, secondsPerAction, dropsPerAction]
+      properties:
+        type:             { type: string, example: Diamond }
+        tier:             { type: integer, example: 7 }
+        secondsPerAction: { type: number, format: double, example: 16.9 }
+        dropsPerAction:   { type: number, format: double, example: 1 }
+        itemsPerHour:     { type: number, format: double, readOnly: true }
+
+    AmountRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: integer
+          minimum: 0
+
+    ItemAmounts:
+      type: object
+      description: Item name -> amount
+      additionalProperties:
+        type: integer
+      example:
+        MITHRIL: 120
+        ENCHANTED_GOLD: 3
